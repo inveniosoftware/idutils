@@ -94,9 +94,13 @@ gnd_regexp = re.compile(
     r"[47]\d{6}-\d|"
     r"[1-9]\d{0,7}-[0-9X]|"
     r"3\d{7}[0-9X]"
-    r")"
+    r")(?(1)(?:$|[/?#])|$)"
 )
-"""See https://www.wikidata.org/wiki/Property:P227."""
+"""See https://www.wikidata.org/wiki/Property:P227.
+
+A bare identifier has to end the value. After a prefix, it can also be followed
+by the rest of a URL, e.g. ``https://d-nb.info/gnd/118604740/about/lds``.
+"""
 
 
 urn_resolver_url = "https://nbn-resolving.org/"
@@ -258,8 +262,8 @@ See https://asia.ensembl.org/info/genome/stable_ids/prefixes.html
 """
 
 uniprot_regexp = re.compile(
-    r"([A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})|"
-    r"([OPQ][0-9][A-Z0-9]{3}[0-9])(\.\d+)?$"
+    r"([A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}|"
+    r"[OPQ][0-9][A-Z0-9]{3}[0-9])(\.\d+)?$"
 )
 """UniProt regular expression.
 
