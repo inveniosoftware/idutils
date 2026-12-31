@@ -1126,3 +1126,36 @@ def test_isni():
     assert idutils.is_isni("0009-0005-6000-7479")
     assert not idutils.is_isni("http://orcid.org/0009-0005-6000-7479")
     assert not idutils.is_isni("https://orcid.org/0009-0005-6000-7479")
+
+
+def test_gnd():
+    """Test that a GND identifier is matched as a whole."""
+    for val in (
+        "118604740",
+        "gnd:118604740",
+        "https://d-nb.info/gnd/118604740",
+        "https://d-nb.info/gnd/118604740/",
+        "https://d-nb.info/gnd/118604740/about/lds",
+        "https://d-nb.info/gnd/118604740#data",
+    ):
+        assert idutils.is_gnd(val)
+        assert idutils.normalize_gnd(val) == "gnd:118604740"
+
+    # Too long, must not be cut down to the identifier of another record.
+    assert not idutils.is_gnd("10123456789")
+    assert not idutils.is_gnd("gnd:10123456789")
+    assert not idutils.is_gnd("https://d-nb.info/gnd/10123456789")
+    assert not idutils.is_gnd("4079154-35")
+
+    # An ISSN with a wrong check digit, a date and a handle.
+    assert idutils.detect_identifier_schemes("1050-1241") == []
+    assert idutils.detect_identifier_schemes("2020-12-31") == []
+    assert idutils.detect_identifier_schemes("12345-6/abc") == ["handle"]
+
+
+def test_uniprot():
+    """Test that a UniProt accession is matched as a whole."""
+    for val in ("P12345", "P12345.2", "A2BC19", "A2BC19.2", "A0A022YWF9"):
+        assert idutils.is_uniprot(val)
+    for val in ("P123456", "A2BC199", "A2BC19-foo", "A0A022YWF9X"):
+        assert not idutils.is_uniprot(val)
